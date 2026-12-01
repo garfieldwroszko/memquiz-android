@@ -42,6 +42,13 @@ fun QuizScreen(
     val selected = state.selectedAnswer
     val correct = question.correctIndex()
 
+    // Sensory: potrząśnięcie = podpowiedź, przechylenie w lewo = Fałsz, w prawo = Prawda
+    MotionSensorEffect(
+        onShake = onHint,
+        onTiltLeft = { if (question.isTrueFalse) onAnswer(1) },
+        onTiltRight = { if (question.isTrueFalse) onAnswer(0) }
+    )
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -110,7 +117,19 @@ fun QuizScreen(
         Spacer(Modifier.height(16.dp))
 
         if (selected == null) {
-            // Tymczasowo przycisk; później podpowiedź wywoła też potrząśnięcie telefonu.
+            if (question.isTrueFalse) {
+                Text(
+                    "Przechyl telefon: w lewo = Fałsz, w prawo = Prawda",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+            if (state.hintsLeft > 0 && !state.hintVisible) {
+                Text(
+                    "Potrząśnij telefonem, aby zobaczyć podpowiedź",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+            // Przycisk zapasowy (np. do testów na emulatorze)
             TextButton(
                 onClick = onHint,
                 enabled = state.hintsLeft > 0 && !state.hintVisible
